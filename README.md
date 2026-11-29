@@ -1,56 +1,38 @@
-# Welcome to your Expo app 👋
+# SafeXone
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+SafeXone is a mobile safety companion prototype designed to make it easier to start an emergency flow, share safety details with trusted contacts, and keep key personal information together.
 
-## Get started
+The interface is built from the SafeXone app UI screens and focuses on a clear, quick-to-use experience.
 
-1. Install dependencies
+## Prototype features
 
-   ```bash
-   npm install
-   ```
+- Home screen with a press-and-hold SOS preview.
+- Emergency report flow for medical, fire, crime, or accident situations.
+- Responder status preview after an SOS or report.
+- Location-sharing controls with sample durations and trusted contacts.
+- Three-step profile setup for personal details, contacts, and home address.
+- Profile screen for reviewing the details entered during setup.
 
-2. Start the app
+## Prototype limitations
 
-   ```bash
-   npx expo start
-   ```
+SafeXone is currently a frontend demo. It does not contact emergency services or responders, place calls, track or share a real location, or upload photos. Profile and contact details are kept in app memory for the current session and are cleared when the app restarts.
 
-In the output, you'll find options to open the app in a
+**Do not rely on this prototype in a real emergency.**
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Run the app
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Install dependencies and start Expo:
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Open the project in Expo Go, an Android emulator, an iOS simulator, or the web preview from the Expo CLI.
 
-### Other setup steps
+## Built with
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- Expo SDK 58
+- React Native
+- Expo Router
+- TypeScript
