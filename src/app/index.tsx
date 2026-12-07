@@ -49,7 +49,7 @@ export default function HomeScreen() {
         <View style={styles.topRow}>
           <View>
             <Text style={styles.eyebrow}>Stay safe</Text>
-            <Text style={styles.brand}>SafeXone</Text>
+            <Text style={styles.brand}>Safe<Text style={styles.brandX}>X</Text>one</Text>
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel="Notifications" onPress={() => Alert.alert('You’re all caught up', 'New safety alerts will appear here.')} style={styles.bell}>
             <Icon name="bell" size={23} />
@@ -100,6 +100,7 @@ const styles = StyleSheet.create({
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   eyebrow: { fontSize: 15, color: C.muted, letterSpacing: 0.1 },
   brand: { marginTop: 1, color: C.ink, fontSize: 27, lineHeight: 34, fontWeight: '800', letterSpacing: -0.7 },
+  brandX: { color: C.red },
   bell: { width: 46, height: 46, borderRadius: 24, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center' },
   sharingPill: { alignSelf: 'flex-start', marginTop: 20, height: 37, paddingHorizontal: 14, borderRadius: 20, backgroundColor: C.greenSoft, flexDirection: 'row', alignItems: 'center', gap: 8 },
   greenDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.green },

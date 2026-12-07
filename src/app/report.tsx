@@ -66,7 +66,7 @@ export default function ReportScreen() {
         {photoAdded ? <View style={styles.photoPreview}><Icon name="camera" color={C.green} size={18} /><Text style={styles.photoPreviewText}>Demo photo attached · no image uploaded</Text></View> : null}
 
         <Text style={styles.note}>Prototype preview · this report will not be sent to emergency services.</Text>
-        <PrimaryButton label="Preview report" onPress={() => router.push('/responder')} style={styles.sendButton} />
+        <PrimaryButton label="Preview report" onPress={() => router.push({ pathname: '/responder', params: { type } })} style={styles.sendButton} />
       </AppScreen>
     </MainLayout>
   );

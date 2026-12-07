@@ -83,7 +83,7 @@ export default function ShareScreen() {
               {permissionRequesting
                 ? 'Waiting for location permission…'
                 : sharing
-                  ? 'Showing your location on the map'
+                  ? 'GPS updates are on this device only'
                   : permissionDenied
                     ? 'Location permission is needed to start'
                     : 'Location tracking is paused'}
@@ -95,6 +95,7 @@ export default function ShareScreen() {
             disabled={permissionRequesting}
             trackColor={{ false: '#CDD3DC', true: C.green }}
             thumbColor={C.white}
+            style={{ marginTop: 20 }}
             accessibilityLabel="Toggle live device location"
           />
         </View>
@@ -168,7 +169,7 @@ export default function ShareScreen() {
         </View>
 
         <OutlineButton label="Add contact" icon="plus" onPress={() => setModalOpen(true)} style={styles.addButton} />
-        <Text style={styles.note}>Map imagery comes from Apple/Google Maps or OpenStreetMap. Your location is not sent to trusted contacts; duration options are a preview.</Text>
+        <Text style={styles.note}>Live GPS is shown only in this app while it is open. It is not sent to trusted contacts; duration options are a preview.</Text>
       </AppScreen>
 
       <Modal visible={modalOpen} transparent animationType="fade" onRequestClose={() => setModalOpen(false)}>
@@ -193,10 +194,10 @@ export default function ShareScreen() {
 const styles = StyleSheet.create({
   content: { paddingTop: 20, gap: 18, paddingBottom: 22 },
   title: { color: C.ink, fontSize: 23, fontWeight: '800', letterSpacing: -0.5, marginBottom: -2 },
-  liveCard: { minHeight: 76, borderRadius: 18, paddingHorizontal: 15, backgroundColor: C.white, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  liveCard: { minHeight: 76, borderRadius: 18, paddingHorizontal: 15, backgroundColor: C.ink, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   liveCopy: { flex: 1, paddingRight: 12 },
-  liveTitle: { color: C.ink, fontSize: 16, fontWeight: '700' },
-  liveSubtitle: { color: C.muted, fontSize: 13, marginTop: 3 },
+  liveTitle: { color: C.white, fontSize: 16, fontWeight: '700' },
+  liveSubtitle: { color: '#C4CBD5', fontSize: 13, marginTop: 3 },
   locationCard: { minHeight: 116, borderRadius: 18, padding: 16, backgroundColor: C.white },
   locationHeading: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   locationIcon: { width: 42, height: 42, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: C.redSoft },
