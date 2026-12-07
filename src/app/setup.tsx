@@ -6,7 +6,9 @@ import { useSafexoneState } from '../components/safexone-state';
 
 export default function SetupScreen() {
   const [step, setStep] = useState(1);
-  const { personal: profile, setPersonal, contacts, setContacts, location, setLocation, setProfileComplete } = useSafexoneState();
+  const { profiles, activeProfileId, personal: profile, setPersonal, contacts, setContacts, location, setLocation, setProfileComplete } = useSafexoneState();
+  const activeProfileName = profiles.find((item) => item.id === activeProfileId);
+  const profileName = activeProfileName ? `${activeProfileName.personal.first} ${activeProfileName.personal.last}`.trim() : 'Mock user';
 
   const changeProfile = (key: keyof typeof profile, value: string) => {
     setProfileComplete(false);
@@ -59,7 +61,7 @@ export default function SetupScreen() {
       return;
     }
     setProfileComplete(true);
-    Alert.alert('Profile created', 'Your safety profile is ready in this prototype.', [
+    Alert.alert('Profile saved', `${profileName}'s safety profile is ready in this prototype.`, [
       { text: 'Done', onPress: () => router.replace('/profile') },
     ]);
   };
@@ -75,6 +77,7 @@ export default function SetupScreen() {
       <View style={styles.progressRow}>
         {[1, 2, 3].map((part) => <View key={part} style={[styles.progressPart, part <= step && styles.progressDone]} />)}
       </View>
+      <Text style={styles.editingLabel}>Editing {profileName} · mock profile</Text>
 
       {step === 1 ? (
         <>
@@ -84,7 +87,7 @@ export default function SetupScreen() {
             <View style={styles.col}><Field label="First name" placeholder="First name" value={profile.first} onChangeText={(value) => changeProfile('first', value)} /></View>
             <View style={styles.col}><Field label="Last name" placeholder="Last name" value={profile.last} onChangeText={(value) => changeProfile('last', value)} /></View>
           </View>
-          <Field label="Mobile number" placeholder="+000 000 000 0000" keyboardType="phone-pad" value={profile.phone} onChangeText={(value) => changeProfile('phone', value)} />
+          <Field label="Mobile number" placeholder="+234 81 0000 0000" keyboardType="phone-pad" value={profile.phone} onChangeText={(value) => changeProfile('phone', value)} />
           <Field label="Date of birth" placeholder="DD / MM / YYYY" value={profile.birth} onChangeText={(value) => changeProfile('birth', value)} />
           <Field label="Address" placeholder="Street, area" value={profile.address} onChangeText={(value) => changeProfile('address', value)} />
         </>
@@ -99,7 +102,7 @@ export default function SetupScreen() {
               <View style={styles.numberBadge}><Text style={styles.numberText}>{index + 1}</Text></View>
               <View style={styles.contactFields}>
                 <Field label="Full name" placeholder={`Contact ${index + 1} name`} value={contact.name} onChangeText={(value) => changeContact(index, 'name', value)} />
-                <Field label="Mobile number" placeholder="+000 000 000 0000" keyboardType="phone-pad" value={contact.phone} onChangeText={(value) => changeContact(index, 'phone', value)} />
+                <Field label="Mobile number" placeholder="+234 81 0000 0000" keyboardType="phone-pad" value={contact.phone} onChangeText={(value) => changeContact(index, 'phone', value)} />
               </View>
             </View>
           ))}
@@ -121,8 +124,8 @@ export default function SetupScreen() {
       ) : null}
 
       <View style={styles.actionArea}>
-        <PrimaryButton label={step === 3 ? 'Create account' : 'Continue'} onPress={step === 3 ? createProfile : continueStep} />
-        <Text style={styles.note}>Prototype preview · information stays in this session only.</Text>
+        <PrimaryButton label={step === 3 ? 'Save profile' : 'Continue'} onPress={step === 3 ? createProfile : continueStep} />
+        <Text style={styles.note}>Fictional demo data · changes stay in this session only.</Text>
       </View>
     </AppScreen>
   );
@@ -136,11 +139,12 @@ const styles = StyleSheet.create({
   progressRow: { flexDirection: 'row', gap: 7, marginTop: 15, marginBottom: 26 },
   progressPart: { height: 4, borderRadius: 3, backgroundColor: '#DFE3E9', flex: 1 },
   progressDone: { backgroundColor: C.red },
+  editingLabel: { color: C.muted, fontSize: 12, fontWeight: '600', marginTop: -14, marginBottom: 19 },
   title: { color: C.ink, fontSize: 27, lineHeight: 34, letterSpacing: -0.7, fontWeight: '800' },
   subtitle: { color: C.muted, fontSize: 15, marginTop: 3, marginBottom: 24 },
   twoCols: { flexDirection: 'row', gap: 12 },
   col: { flex: 1 },
-  contactCard: { flexDirection: 'row', gap: 12, borderRadius: 18, backgroundColor: C.white, padding: 14, marginBottom: 13 },
+  contactCard: { flexDirection: 'row', alignItems: 'flex-start', gap: 14, borderRadius: 18, backgroundColor: C.white, paddingHorizontal: 17, paddingVertical: 18, marginBottom: 14 },
   numberBadge: { width: 30, height: 30, borderRadius: 16, backgroundColor: C.redSoft, alignItems: 'center', justifyContent: 'center' },
   numberText: { color: C.red, fontSize: 14, fontWeight: '800' },
   contactFields: { flex: 1 },

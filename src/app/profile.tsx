@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
+import * as Linking from 'expo-linking';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { AppScreen, C, Icon, MainLayout, SectionTitle } from '../components/safexone-ui';
 import { useSafexoneState } from '../components/safexone-state';
 
 export default function ProfileScreen() {
-  const { profileComplete: profileReady, personal, contacts, location } = useSafexoneState();
+  const { profiles, activeProfileId, selectProfile, profileComplete: profileReady, personal, contacts, location, sharingEnabled } = useSafexoneState();
   const fullName = `${personal.first} ${personal.last}`.trim();
   const savedContacts = contacts.filter((contact) => contact.name.trim() && contact.phone.replace(/\D/g, '').length >= 7).length;
   const homeAddress = [location.address, location.city].filter(Boolean).join(', ');
@@ -21,6 +22,34 @@ export default function ProfileScreen() {
         </View>
 
         <View style={styles.section}>
+          <SectionTitle>Mock users</SectionTitle>
+          <Text style={styles.profileHint}>Switch between sample accounts. Each has separate safety details.</Text>
+          <View style={styles.profilesGrid}>
+            {profiles.map((profile) => {
+              const selected = profile.id === activeProfileId;
+              const name = `${profile.personal.first} ${profile.personal.last}`.trim();
+              return (
+                <Pressable
+                  key={profile.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${name}${selected ? ', selected' : ', switch profile'}`}
+                  accessibilityState={{ selected }}
+                  onPress={() => selectProfile(profile.id)}
+                  style={({ pressed }) => [styles.profileOption, selected && styles.profileOptionSelected, pressed && styles.profilePressed]}
+                >
+                  <View style={[styles.profileAvatar, selected && styles.profileAvatarSelected]}>
+                    <Text style={[styles.profileInitials, selected && styles.profileInitialsSelected]}>{profile.personal.first.charAt(0)}{profile.personal.last.charAt(0)}</Text>
+                  </View>
+                  <Text style={styles.profileName} numberOfLines={1}>{name || 'Unnamed user'}</Text>
+                  <Text style={[styles.profileStatus, profile.complete && styles.profileStatusComplete]}>{profile.complete ? 'Ready' : 'Set up'}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          <Text style={styles.sampleNote}>Fictional demo data · changes last for this session only.</Text>
+        </View>
+
+        <View style={styles.section}>
           <SectionTitle>Emergency information</SectionTitle>
           <View style={styles.infoCard}>
             <InfoRow icon="profile" label="Personal information" value={profileReady ? 'Complete' : fullName || 'Not added'} complete={profileReady} onPress={() => router.push('/setup')} />
@@ -34,9 +63,18 @@ export default function ProfileScreen() {
         <View style={styles.section}>
           <SectionTitle>Safety settings</SectionTitle>
           <View style={styles.infoCard}>
-            <InfoRow icon="bell" label="Safety notifications" value="On" complete onPress={() => Alert.alert('Safety notifications', 'This setting is a local preview.')} />
+            <InfoRow icon="share" label="Live location" value={sharingEnabled ? 'On · while using the app' : 'Off · optional'} complete={sharingEnabled} onPress={() => router.push('/share')} />
             <View style={styles.divider} />
-            <InfoRow icon="shield" label="Privacy & permissions" value="Review" onPress={() => Alert.alert('Privacy & permissions', 'Location and privacy settings are not connected in this demo.')} />
+            <InfoRow icon="bell" label="Safety notifications" value="Preview only · not enabled" onPress={() => Alert.alert('Safety notifications', 'Notifications are not connected in this prototype, so SafeXone does not request notification permission.')} />
+            <View style={styles.divider} />
+            <InfoRow icon="shield" label="Privacy & permissions" value="Review data use and device access" onPress={() => Alert.alert(
+              'Privacy & permissions',
+              'Live location is optional and used only while enabled and SafeXone is open. It is not sent to trusted contacts or a SafeXone server in this prototype. Map providers (Apple, Google, or OpenStreetMap) may receive requests centered near your location. Profile and trusted-contact details are fictional demo data kept in memory for this session. Camera, contacts, and notification permissions are not requested because those features are not connected.',
+              [
+                { text: 'Close', style: 'cancel' },
+                { text: 'Open device settings', onPress: openDeviceSettings },
+              ],
+            )} />
           </View>
         </View>
 
@@ -48,6 +86,12 @@ export default function ProfileScreen() {
       </AppScreen>
     </MainLayout>
   );
+}
+
+function openDeviceSettings() {
+  void Linking.openSettings().catch((error) => {
+    Alert.alert('Could not open device settings', error instanceof Error ? error.message : 'Open your device settings to manage SafeXone permissions.');
+  });
 }
 
 function InfoRow({ icon, label, value, complete = false, onPress }: { icon: string; label: string; value: string; complete?: boolean; onPress: () => void }) {
@@ -69,6 +113,19 @@ const styles = StyleSheet.create({
   name: { color: C.ink, fontSize: 17, fontWeight: '800' },
   subtitle: { color: C.muted, fontSize: 13, lineHeight: 19, marginTop: 4 },
   section: { marginTop: 25 },
+  profileHint: { color: C.muted, fontSize: 13, lineHeight: 18, marginTop: -5, marginBottom: 12 },
+  profilesGrid: { flexDirection: 'row', gap: 9 },
+  profileOption: { flex: 1, minWidth: 0, alignItems: 'center', backgroundColor: C.white, borderRadius: 16, borderWidth: 1, borderColor: 'transparent', paddingVertical: 13, paddingHorizontal: 5 },
+  profileOptionSelected: { borderColor: C.red, backgroundColor: C.redSoft },
+  profilePressed: { opacity: 0.72 },
+  profileAvatar: { width: 38, height: 38, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: C.blueSoft },
+  profileAvatarSelected: { backgroundColor: C.red },
+  profileInitials: { color: C.blue, fontSize: 13, fontWeight: '800' },
+  profileInitialsSelected: { color: C.white },
+  profileName: { width: '100%', color: C.ink, fontSize: 11, fontWeight: '700', textAlign: 'center', marginTop: 8 },
+  profileStatus: { color: C.muted, fontSize: 10, marginTop: 3 },
+  profileStatusComplete: { color: C.green, fontWeight: '700' },
+  sampleNote: { color: C.muted, fontSize: 11, marginTop: 8 },
   infoCard: { borderRadius: 18, overflow: 'hidden', backgroundColor: C.white, paddingHorizontal: 14 },
   infoRow: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: 12 },
   infoIcon: { height: 36, width: 36, borderRadius: 18, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' },

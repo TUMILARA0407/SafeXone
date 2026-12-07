@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { AppScreen, C, Field, Icon, MainLayout, MapPreview, PrimaryButton } from '../components/safexone-ui';
+import { useSafexoneState } from '../components/safexone-state';
 
 const categories = [
   { label: 'Medical', icon: 'medical' },
@@ -11,6 +12,7 @@ const categories = [
 ];
 
 export default function ReportScreen() {
+  const { currentLocation } = useSafexoneState();
   const params = useLocalSearchParams<{ type?: string }>();
   const initialType = typeof params.type === 'string' && categories.some((item) => item.label === params.type) ? params.type : 'Medical';
   const [type, setType] = useState(initialType);
@@ -21,7 +23,7 @@ export default function ReportScreen() {
     <MainLayout>
       <AppScreen contentStyle={styles.content}>
         <View style={styles.titleRow}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={styles.backButton}><Icon name="back" size={20} /></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Go back to home" onPress={() => router.replace('/')} style={styles.backButton}><Icon name="back" size={20} /></Pressable>
           <Text style={styles.title}>Report emergency</Text>
         </View>
 
@@ -38,10 +40,18 @@ export default function ReportScreen() {
         </View>
 
         <View style={styles.mapCard}>
-          <MapPreview compact />
+          <MapPreview compact coordinate={currentLocation ? {
+            latitude: currentLocation.coords.latitude,
+            longitude: currentLocation.coords.longitude,
+            accuracy: currentLocation.coords.accuracy,
+          } : null} />
           <View style={styles.locationInfo}>
             <Text style={styles.locationTitle}>Your location</Text>
-            <Text style={styles.locationSub}>Demo location preview · not shared</Text>
+            <Text style={styles.locationSub}>
+              {currentLocation
+                ? `Live GPS · ${currentLocation.coords.latitude.toFixed(5)}, ${currentLocation.coords.longitude.toFixed(5)}`
+                : 'Enable live location on Share to show your position'}
+            </Text>
           </View>
         </View>
 

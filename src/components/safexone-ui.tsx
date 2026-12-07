@@ -4,6 +4,8 @@ import { router, usePathname } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import RealLocationMap from './real-location-map';
+import type { MapCoordinate } from './real-location-map.types';
 
 export const C = {
   bg: '#EDF2EF',
@@ -145,16 +147,8 @@ export function Field({ label, placeholder, value, onChangeText, keyboardType, m
   );
 }
 
-export function MapPreview({ compact = false }: { compact?: boolean }) {
-  return (
-    <View accessibilityLabel="Map preview showing your shared location" style={[styles.map, compact && styles.mapCompact]}>
-      <View style={styles.mapGrid}>
-        {[0, 1, 2, 3, 4, 5, 6].map((col) => <View key={`c${col}`} style={styles.mapColumn} />)}
-      </View>
-      {[1, 2, 3].map((row) => <View key={`r${row}`} pointerEvents="none" style={[styles.mapRow, { top: `${row * 25}%` }]} />)}
-      <View style={styles.mapMarker}><Icon name="pin" color={C.red} size={31} /></View>
-    </View>
-  );
+export function MapPreview({ compact = false, coordinate = null }: { compact?: boolean; coordinate?: MapCoordinate | null }) {
+  return <RealLocationMap compact={compact} coordinate={coordinate} />;
 }
 
 export function SectionTitle({ children }: { children: ReactNode }) {
@@ -162,7 +156,7 @@ export function SectionTitle({ children }: { children: ReactNode }) {
 }
 
 export function DemoNote() {
-  return <Text style={styles.demoNote}>Prototype preview · emergency features are not connected</Text>;
+  return <Text style={styles.demoNote}>GROUP AMBER</Text>;
 }
 
 const styles = StyleSheet.create({
@@ -189,11 +183,5 @@ const styles = StyleSheet.create({
   input: { minHeight: 52, borderRadius: 14, borderWidth: 1, borderColor: C.line, backgroundColor: C.white, paddingHorizontal: 14, fontSize: 16, color: C.ink },
   multiline: { minHeight: 102, paddingTop: 13 },
   sectionTitle: { color: C.ink, fontSize: 16, fontWeight: '700', marginBottom: 12 },
-  map: { height: 156, backgroundColor: C.map, borderRadius: 18, overflow: 'hidden', justifyContent: 'center', alignItems: 'center' },
-  mapCompact: { height: 126 },
-  mapGrid: { ...StyleSheet.absoluteFill, flexDirection: 'row', justifyContent: 'space-around' },
-  mapColumn: { width: 1, height: '100%', backgroundColor: '#FFFFFF', opacity: 0.85 },
-  mapRow: { position: 'absolute', width: '100%', height: 1, left: 0, backgroundColor: '#FFFFFF', opacity: 0.85 },
-  mapMarker: { height: 48, width: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 25, backgroundColor: 'rgba(255,255,255,0.92)' },
-  demoNote: { color: C.muted, fontSize: 12, textAlign: 'center', lineHeight: 17 },
+  demoNote: { color: C.green, fontSize: 15, textAlign: 'center', lineHeight: 17, fontWeight: 'bold' },
 });

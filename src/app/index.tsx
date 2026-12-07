@@ -57,8 +57,8 @@ export default function HomeScreen() {
         </View>
 
         <View style={styles.sharingPill}>
-          <View style={styles.greenDot} />
-          <Text style={[styles.sharingText, !sharingEnabled && styles.sharingOffText]}>{sharingEnabled ? 'Sharing preview is on' : 'Sharing preview is off'}</Text>
+          <View style={[styles.greenDot, !sharingEnabled && styles.grayDot]} />
+          <Text style={[styles.sharingText, !sharingEnabled && styles.sharingOffText]}>{sharingEnabled ? 'Live location is on' : 'Live location is off'}</Text>
         </View>
 
         <View style={styles.sosWrap}>
@@ -103,6 +103,7 @@ const styles = StyleSheet.create({
   bell: { width: 46, height: 46, borderRadius: 24, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center' },
   sharingPill: { alignSelf: 'flex-start', marginTop: 20, height: 37, paddingHorizontal: 14, borderRadius: 20, backgroundColor: C.greenSoft, flexDirection: 'row', alignItems: 'center', gap: 8 },
   greenDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.green },
+  grayDot: { backgroundColor: C.muted },
   sharingText: { color: C.green, fontSize: 14, fontWeight: '600' },
   sharingOffText: { color: C.muted },
   sosWrap: { alignItems: 'center', marginTop: 38 },

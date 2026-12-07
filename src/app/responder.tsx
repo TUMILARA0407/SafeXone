@@ -1,21 +1,70 @@
 import { router } from 'expo-router';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
-import { AppScreen, C, Icon, OutlineButton, PrimaryButton } from '../components/safexone-ui';
+import { useState } from 'react';
+import { Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import * as Location from 'expo-location';
+import { AppScreen, C, Icon, MapPreview, OutlineButton, PrimaryButton } from '../components/safexone-ui';
+import { useSafexoneState } from '../components/safexone-state';
 
 export default function ResponderScreen() {
+  const {
+    sharingEnabled,
+    setSharingEnabled,
+    currentLocation,
+    locationTrackingStatus,
+    locationTrackingError,
+  } = useSafexoneState();
+  const [permissionRequesting, setPermissionRequesting] = useState(false);
+
+  const toggleSharing = async (enabled: boolean) => {
+    if (enabled) {
+      setPermissionRequesting(true);
+      try {
+        const permission = await Location.requestForegroundPermissionsAsync();
+        if (permission.status !== 'granted') {
+          Alert.alert(
+            'Location permission needed',
+            permission.canAskAgain
+              ? 'Allow location access while using SafeXone to show live GPS updates.'
+              : 'Enable location access for SafeXone in your device settings to show live GPS updates.',
+          );
+          return;
+        }
+        setSharingEnabled(true);
+      } catch (error) {
+        Alert.alert('Could not enable location', error instanceof Error ? error.message : 'Please try again.');
+      } finally {
+        setPermissionRequesting(false);
+      }
+      return;
+    }
+
+    Alert.alert('Pause live location?', 'GPS updates will stop and the current coordinates will be cleared from the app.', [
+      { text: 'Keep sharing', style: 'cancel' },
+      { text: 'Pause location', style: 'destructive', onPress: () => setSharingEnabled(false) },
+    ]);
+  };
+
+  const locationDescription = permissionRequesting
+    ? 'Waiting for location permission…'
+    : locationTrackingStatus === 'tracking'
+      ? 'Live location is on'
+      : locationTrackingStatus === 'starting'
+        ? 'Getting a GPS fix…'
+        : locationTrackingStatus === 'paused'
+          ? 'Updates resume when the app is open'
+          : locationTrackingStatus === 'error'
+            ? locationTrackingError || 'Live location is unavailable'
+            : 'Turn on to share your GPS location';
+
   return (
     <AppScreen contentStyle={styles.content}>
       <View style={styles.map}>
-        <View style={styles.mapGrid}>
-          {[0, 1, 2, 3, 4, 5, 6].map((key) => <View key={`v${key}`} style={styles.mapVertical} />)}
-          {[0, 1, 2, 3].map((key) => <View key={`h${key}`} style={[styles.mapHorizontal, { top: `${(key + 1) * 20}%` }]} />)}
-        </View>
+        <MapPreview coordinate={currentLocation ? {
+          latitude: currentLocation.coords.latitude,
+          longitude: currentLocation.coords.longitude,
+          accuracy: currentLocation.coords.accuracy,
+        } : null} />
         <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={styles.mapBack}><Icon name="back" size={20} /></Pressable>
-        <View style={styles.routeDots}>
-          {Array.from({ length: 9 }).map((_, index) => <View key={index} style={[styles.routeDot, { opacity: 0.35 + index * 0.07 }]} />)}
-        </View>
-        <View style={styles.responderPin}><View style={styles.pinDot} /><Text style={styles.pinLabel}>Responder</Text></View>
-        <View style={styles.youPin}><View style={[styles.pinDot, styles.youDot]} /><Text style={styles.pinLabel}>You</Text></View>
       </View>
 
       <View style={styles.sheet}>
@@ -26,15 +75,30 @@ export default function ResponderScreen() {
         <View style={styles.headingRow}>
           <View style={styles.headingCopy}>
             <Text style={styles.title}>Help is on the way</Text>
-            <Text style={styles.subtitle}>Demo estimate · about 6 min</Text>
+            <Text style={styles.subtitle}>Time estimate · about 7 min</Text>
           </View>
-          <View style={styles.eta}><Text style={styles.etaText}>6 min</Text></View>
+          <View style={styles.eta}><Text style={styles.etaText}>7 min</Text></View>
+        </View>
+
+        <View style={styles.liveCard}>
+          <View style={styles.liveCopy}>
+            <Text style={styles.liveTitle}>Live location</Text>
+            <Text style={styles.liveSubtitle}>{locationDescription}</Text>
+          </View>
+          <Switch
+            value={sharingEnabled}
+            onValueChange={toggleSharing}
+            disabled={permissionRequesting}
+            trackColor={{ false: '#CDD3DC', true: C.green }}
+            thumbColor={C.white}
+            accessibilityLabel="Toggle live device location"
+          />
         </View>
 
         <View style={styles.timeline}>
           <TimelineItem title="Report received" description="Just now" status="done" />
           <TimelineItem title="Responder assigned" description="Unit 4, Medical" status="done" />
-          <TimelineItem title="On the way" description="Sharing live location" status="active" />
+          <TimelineItem title="On the way" description={sharingEnabled ? locationDescription : 'Live location is off'} status="active" />
           <TimelineItem title="Arrived" description="" status="upcoming" last />
         </View>
 
@@ -72,17 +136,7 @@ function TimelineItem({ title, description, status, last = false }: { title: str
 const styles = StyleSheet.create({
   content: { paddingHorizontal: 0, paddingTop: 0, paddingBottom: 14, flexGrow: 1 },
   map: { height: 270, backgroundColor: C.map, overflow: 'hidden' },
-  mapGrid: { ...StyleSheet.absoluteFill, flexDirection: 'row', justifyContent: 'space-around' },
-  mapVertical: { width: 1, backgroundColor: C.white },
-  mapHorizontal: { position: 'absolute', left: 0, right: 0, height: 1, backgroundColor: C.white },
   mapBack: { position: 'absolute', top: 12, left: 18, width: 44, height: 44, borderRadius: 23, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center' },
-  routeDots: { position: 'absolute', left: '23%', top: '61%', flexDirection: 'row', transform: [{ rotate: '-28deg' }] },
-  routeDot: { width: 6, height: 6, borderRadius: 3, marginHorizontal: 4, backgroundColor: C.blue },
-  responderPin: { position: 'absolute', left: '14%', top: '67%', alignItems: 'center' },
-  youPin: { position: 'absolute', right: '23%', top: '28%', alignItems: 'center' },
-  pinDot: { width: 22, height: 22, borderRadius: 12, backgroundColor: C.blue, borderWidth: 3, borderColor: C.white, elevation: 3 },
-  youDot: { backgroundColor: C.red },
-  pinLabel: { marginTop: 5, color: C.ink, fontSize: 12, fontWeight: '700', backgroundColor: C.white, paddingHorizontal: 10, paddingVertical: 4, overflow: 'hidden', borderRadius: 12 },
   sheet: { flex: 1, paddingHorizontal: 20, paddingTop: 22, paddingBottom: 6, backgroundColor: C.white, borderTopLeftRadius: 24, borderTopRightRadius: 24, marginTop: -15 },
   demoBanner: { minHeight: 36, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 11, borderRadius: 18, backgroundColor: C.redSoft, marginBottom: 14 },
   demoBannerText: { color: C.red, fontSize: 11, fontWeight: '800' },
@@ -92,6 +146,10 @@ const styles = StyleSheet.create({
   subtitle: { color: C.muted, fontSize: 15, marginTop: 2 },
   eta: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 22, backgroundColor: C.blueSoft },
   etaText: { color: C.blue, fontSize: 15, fontWeight: '800' },
+  liveCard: { minHeight: 76, borderRadius: 18, paddingHorizontal: 15, marginBottom: 14, backgroundColor: '#F4F6F8', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  liveCopy: { flex: 1, paddingRight: 12 },
+  liveTitle: { color: C.ink, fontSize: 16, fontWeight: '700' },
+  liveSubtitle: { color: C.muted, fontSize: 13, marginTop: 3 },
   timeline: { marginBottom: 12 },
   timelineItem: { minHeight: 48, flexDirection: 'row' },
   track: { width: 36, alignItems: 'center' },
